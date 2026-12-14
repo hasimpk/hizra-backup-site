@@ -94,6 +94,9 @@ function waHref(p, v, qty) {
   return `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
 }
 
+const trackAttrs = (p, v, qty) =>
+  `data-item="${esc(p.title)}" data-variant="${esc(v.name)}" data-price="${v.price}" data-qty="${qty}"`;
+
 const pctOff = v => (v.compare > v.price ? Math.round((1 - v.price / v.compare) * 100) : 0);
 
 // product card with its own weight picker and order button, so customers can order straight from a listing.
@@ -108,7 +111,7 @@ function cardHTML(p, r, vi = p.variants.indexOf(cheapest(p))) {
       <div class="wts">${v.name ? p.variants.map((w, i) =>
         `<button type="button" class="${w.inStock ? "" : "oos"}" data-v="${i}" aria-pressed="${i === vi}">${esc(w.name)}</button>`).join("") : ""}</div>
       <div class="price">${priceHTML(v)}</div>
-      <a class="buy" href="${waHref(p, v, 1)}" target="_blank" rel="noopener" aria-disabled="${!v.inStock}">${v.inStock ? WA_ICON + "Order now" : "Out of stock"}</a>
+      <a class="buy" href="${waHref(p, v, 1)}" ${trackAttrs(p, v, 1)} target="_blank" rel="noopener" aria-disabled="${!v.inStock}">${v.inStock ? WA_ICON + "Order now" : "Out of stock"}</a>
     </div>
   </div>`;
 }
@@ -121,7 +124,7 @@ function buyHTML(p, vi, qty) {
       `<button class="chip${w.inStock ? "" : " oos"}" data-v="${i}" aria-pressed="${i === vi}">${esc(w.name)}</button>`).join("")}</div>` : ""}
     <div class="label">Quantity</div>
     <div class="qty"><button data-q="-1" aria-label="Less">−</button><output>${qty}</output><button data-q="1" aria-label="More">+</button></div>
-    <a class="order" href="${waHref(p, v, qty)}" target="_blank" rel="noopener" aria-disabled="${!v.inStock}">${v.inStock ? WA_ICON + "Order on WhatsApp" : "Out of stock"}</a>`;
+    <a class="order" href="${waHref(p, v, qty)}" ${trackAttrs(p, v, qty)} target="_blank" rel="noopener" aria-disabled="${!v.inStock}">${v.inStock ? WA_ICON + "Order on WhatsApp" : "Out of stock"}</a>`;
 }
 
 const firstInStock = p => Math.max(0, p.variants.findIndex(v => v.inStock));

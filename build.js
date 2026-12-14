@@ -8,6 +8,7 @@ const { SITE, WA, COLLECTIONS, esc, img, descHTML, cardHTML, buyHTML, cheapest, 
 
 const SRC = __dirname, OUT = path.join(__dirname, "dist");
 const BRAND = "Hizra Dates & Nuts";
+const GTM_ID = "GTM-NQ82ZW87"; // Google Tag Manager container
 
 async function loadCSV() {
   try {
@@ -36,6 +37,12 @@ function layout({ r, path: urlPath, title, desc, image = "images/home/hero-web.j
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtm.js?id=${GTM_ID}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">

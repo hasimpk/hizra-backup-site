@@ -2,6 +2,23 @@
 // and refreshes prices and stock from the live Google Sheet so they're current between rebuilds.
 const $ = s => document.querySelector(s);
 const R = document.documentElement.dataset.root || "";
+window.dataLayer = window.dataLayer || [];
+
+// Conversion tracking for Google Tag Manager: every WhatsApp link click pushes "whatsapp_click".
+// Order buttons add the product; placement says where on the site the click happened.
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="https://wa.me/"]');
+  if (!a) return;
+  const d = a.dataset, price = +d.price || undefined, qty = +d.qty || undefined;
+  dataLayer.push({
+    event: "whatsapp_click",
+    placement: a.closest(".card") ? (a.closest(".shelf") ? "home_shelf" : "product_grid")
+      : a.classList.contains("order") ? "product_page" : a.classList.contains("btn-wa") ? "hero"
+      : a.classList.contains("fab") ? "floating_button" : "other",
+    item_name: d.item, item_variant: d.variant || undefined, price, quantity: qty,
+    value: price && qty ? price * qty : undefined, currency: price ? "INR" : undefined,
+  });
+});
 
 const live = fetch(SHEET_CSV, { cache: "no-store" })
   .then(r => (r.ok ? r.text() : Promise.reject(r.status)))

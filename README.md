@@ -77,6 +77,20 @@ The site is hosted on GitHub Pages from this repository.
    - `CNAME` record for `www`: `hasimpk.github.io`
 4. In [Google Search Console](https://search.google.com/search-console), submit `https://hizradates.com/sitemap.xml`.
 
+## Tracking
+
+Every page loads Google Tag Manager container `GTM-NQ82ZW87` (set in `build.js`).
+
+Every click on a WhatsApp link pushes a `whatsapp_click` event to the `dataLayer`. Use it as the conversion trigger in GTM (Custom Event trigger, event name `whatsapp_click`):
+
+| Field | Example | Notes |
+|---|---|---|
+| `placement` | `product_page`, `product_grid`, `home_shelf`, `hero`, `floating_button`, `other` | Where the click happened |
+| `item_name` | `Ajwa Dates` | Order buttons only |
+| `item_variant` | `1 Kg` | Order buttons only |
+| `price`, `quantity`, `value` | `1160`, `2`, `2320` | Order buttons only; `value` = price × quantity |
+| `currency` | `INR` | Order buttons only |
+
 ## Troubleshooting
 
 - **Sheet changes don't appear on the site:** check the sheet is still shared as *Anyone with the link: Viewer*, then check the latest run under **Actions**.
