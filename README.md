@@ -1,5 +1,7 @@
 # Hizra Dates & Nuts website
 
+> Full instructions, the changelog and next steps are in the [wiki](https://github.com/hasimpk/hizra-backup-site/wiki) (source in [`wiki/`](wiki/)).
+
 The website for [hizradates.com](https://hizradates.com), replacing the old Shopify store. Customers browse products and order on WhatsApp: the **Order now** button opens a chat with +91 92073 41010, pre-filled with the product, weight, quantity, price and a link to the product.
 
 There is no checkout, payment gateway or monthly platform fee. Products, prices and stock are managed in a Google Sheet.
@@ -64,7 +66,7 @@ npm run build    # only build dist/
 npm test         # self-check of the sheet parsing and card rendering
 ```
 
-`npm start` previews with [`serve`](https://github.com/vercel/serve) (fetched by `npx` on first run), which serves `/products/ajwa-dates` from `ajwa-dates.html` like GitHub Pages does. `python3 -m http.server` doesn't, and opening the HTML files directly can't load data.
+`npm start` previews with [`serve`](https://github.com/vercel/serve) (fetched by `npx` on first run), which serves `/products/ajwa-dates` from `ajwa-dates.html` like GitHub Pages does. `python3 -m http.server` doesn't, and opening the HTML files directly breaks links and the live price refresh.
 
 ## Publishing
 
