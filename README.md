@@ -59,12 +59,12 @@ In the browser, `app.js` adds search, the weight and quantity pickers, and refre
 Requires [Node.js](https://nodejs.org) 18 or later. There are no packages to install.
 
 ```sh
-node build.js        # build dist/ from the sheet
-npx serve dist       # preview at http://localhost:3000
-node catalog.js products.csv   # self-check of the sheet parsing and card rendering
+npm start        # build from the sheet and preview at http://localhost:3000
+npm run build    # only build dist/
+npm test         # self-check of the sheet parsing and card rendering
 ```
 
-Use `npx serve` for previewing. It serves `/products/ajwa-dates` from `ajwa-dates.html` like GitHub Pages does; `python3 -m http.server` doesn't, and opening the HTML files directly can't load data.
+`npm start` previews with [`serve`](https://github.com/vercel/serve) (fetched by `npx` on first run), which serves `/products/ajwa-dates` from `ajwa-dates.html` like GitHub Pages does. `python3 -m http.server` doesn't, and opening the HTML files directly can't load data.
 
 ## Publishing
 
