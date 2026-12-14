@@ -8,13 +8,38 @@ const live = fetch(SHEET_CSV, { cache: "no-store" })
   .then(toProducts).then(l => (l.length ? l : null))
   .catch(() => null); // keep the prices baked into the page
 
-// product grid: search, per-card weight picker, live price/stock refresh
+// product cards (grid and home shelves): weight picker + live price/stock refresh
+const plist = $("#plist");
+if (plist) {
+  const byHandle = new Map(JSON.parse(plist.textContent).map(p => [p.handle, p]));
+  const swap = (card, vi) => { // replace one card in place, keeping its search visibility
+    card.insertAdjacentHTML("afterend", cardHTML(byHandle.get(card.dataset.h), R, vi));
+    const fresh = card.nextElementSibling;
+    fresh.hidden = card.hidden;
+    card.remove();
+    return fresh;
+  };
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".card .wts button");
+    if (b) swap(b.closest(".card"), +b.dataset.v).querySelector(`[data-v="${b.dataset.v}"]`).focus();
+    const nav = e.target.closest(".shelf-nav button");
+    if (nav) { const row = nav.closest(".shelf").querySelector(".row"); row.scrollBy({ left: nav.dataset.dir * row.clientWidth }); }
+  });
+  live.then(L => {
+    if (!L) return;
+    for (const p of L) if (byHandle.has(p.handle)) byHandle.set(p.handle, p);
+    for (const c of document.querySelectorAll(".card")) {
+      const sel = c.querySelector(".wts [aria-pressed=true]")?.dataset.v, p = byHandle.get(c.dataset.h);
+      swap(c, sel !== undefined && p.variants[sel]?.inStock ? +sel : undefined);
+    }
+  });
+}
+
+// product grid search
 const grid = $("#grid");
 if (grid) {
-  const byHandle = new Map(JSON.parse($("#plist").textContent).map(p => [p.handle, p]));
-  const q = $("#q");
-  const filter = () => {
-    const s = q.value.trim().toLowerCase();
+  $("#q").oninput = () => {
+    const s = $("#q").value.trim().toLowerCase();
     let shown = 0;
     for (const c of grid.querySelectorAll(".card")) {
       c.hidden = !c.querySelector("h3").textContent.toLowerCase().includes(s);
@@ -22,23 +47,6 @@ if (grid) {
     }
     $("#empty").hidden = shown > 0;
   };
-  q.oninput = filter;
-  grid.addEventListener("click", e => {
-    const b = e.target.closest(".wts button");
-    if (!b) return;
-    const card = b.closest(".card");
-    card.outerHTML = cardHTML(byHandle.get(card.dataset.h), R, +b.dataset.v);
-    grid.querySelector(`[data-h="${card.dataset.h}"] [data-v="${b.dataset.v}"]`).focus();
-  });
-  live.then(L => {
-    if (!L) return;
-    for (const p of L) if (byHandle.has(p.handle)) byHandle.set(p.handle, p);
-    for (const c of grid.querySelectorAll(".card")) {
-      const p = byHandle.get(c.dataset.h), sel = c.querySelector(".wts [aria-pressed=true]")?.dataset.v;
-      c.outerHTML = cardHTML(p, R, sel !== undefined && p.variants[sel]?.inStock ? +sel : undefined);
-    }
-    filter();
-  });
 }
 
 // product page: weight, quantity, WhatsApp link

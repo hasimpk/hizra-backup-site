@@ -4,7 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const C = require("./catalog.js");
-const { SITE, WA, COLLECTIONS, esc, img, descHTML, cardHTML, buyHTML, cheapest, firstInStock } = C;
+const { SITE, WA, COLLECTIONS, esc, img, descHTML, cardHTML, buyHTML, cheapest, firstInStock, WA_ICON } = C;
 
 const SRC = __dirname, OUT = path.join(__dirname, "dist");
 const BRAND = "Hizra Dates & Nuts";
@@ -85,10 +85,31 @@ function listing(r, products, current, heading, tag = "h2") {
   <p class="empty" id="empty" hidden>No products match.</p>`;
 }
 
+// home page product shelves, in this order; "Others" = everything not in the shelves above it
+function shelves(products) {
+  const col = h => COLLECTIONS.find(c => c.handle === h);
+  const main = ["dates", "nuts", "premium-collection"].map(col);
+  const rows = [
+    ...main.map(c => ({ name: c.name, href: `collections/${c.handle}`, list: products.filter(c.match) })),
+    { name: "Others", href: "collections/all", list: products.filter(p => !main.some(c => c.match(p))) },
+  ];
+  return rows.filter(s => s.list.length).map(s => `<section class="shelf"><div class="wrap">
+  <div class="shelf-head"><h2>${s.name}</h2>
+    <div class="shelf-nav"><button type="button" data-dir="-1" aria-label="Previous">‹</button><button type="button" data-dir="1" aria-label="Next">›</button>
+    <a href="${s.href}">View all</a></div></div>
+  <div class="row">${s.list.map(p => cardHTML(p, "")).join("")}</div>
+</div></section>`).join("\n");
+}
+
 const pages = []; // [urlPath, file, html, images[]]
 const add = (urlPath, file, html, images = []) => pages.push([urlPath, file, html, images]);
 
+const CHECK = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+
 function build(products) {
+  // biggest real discount on an in-stock weight, for the hero offer line
+  const maxOff = Math.max(0, ...products.flatMap(p => p.variants.filter(v => v.inStock && v.compare > v.price)
+    .map(v => Math.round((1 - v.price / v.compare) * 100))));
   // home
   const r0 = "";
   add("/", "index.html", layout({
@@ -104,10 +125,18 @@ function build(products) {
     <img src="images/home/hero-web.jpg" alt="Bowls of dates, almonds, cashews, pistachios and apricots" fetchpriority="high">
   </picture>
   <div class="wrap">
+    ${maxOff ? `<span class="eyebrow">Up to ${maxOff}% OFF on dates, nuts &amp; dry fruits</span>` : ""}
     <h1>Premium Dates, Nuts &amp; Dry Fruits</h1>
-    <p>Carefully selected. Freshly packed. Delivered to you.</p>
-    <div class="badge"><img src="images/home/badge.png" alt=""><strong>Customer recommended</strong></div>
-    <a class="btn" href="#products">Shop all →</a>
+    <p>Carefully selected. Freshly packed. Order in a minute on WhatsApp, delivered to your door.</p>
+    <div class="cta">
+      <a class="btn" href="#products">Shop now</a>
+      <a class="btn btn-wa" href="https://wa.me/${WA}?text=${encodeURIComponent("Hi Hizra, I'd like to place an order.")}" target="_blank" rel="noopener">${WA_ICON}Order on WhatsApp</a>
+    </div>
+    <ul class="trust">
+      <li><img src="images/home/badge.png" alt="" width="28" height="28">Customer recommended</li>
+      <li>${CHECK}Delivered across India</li>
+      <li>${CHECK}Freshly packed</li>
+    </ul>
   </div>
 </section>
 <section class="cols-sec"><div class="wrap">
@@ -116,6 +145,7 @@ function build(products) {
   <div class="cols">${COLLECTIONS.map(c =>
     `<a class="col" href="collections/${c.handle}"><img src="images/home/${c.img}" alt="${c.name}" loading="lazy" width="300" height="300"><span>${c.name}</span></a>`).join("")}</div>
 </div></section>
+${shelves(products)}
 <main id="products">${listing(r0, products, "all", "All products")}</main>
 <section class="why"><div class="wrap">
   <h2>Why Choose Hizra Dates &amp; Nuts?</h2>
