@@ -31,7 +31,6 @@ Follow [Going Live](Going-Live). In short:
 ## 5. Keep an eye on
 
 - [ ] **Google Search Console, 2–4 weeks after the switch:** *Pages* report. Product pages should stay indexed; `/blogs/news` and `/collections/gift-boxs` will drop out (expected).
-- [ ] **Hourly rebuilds:** GitHub pauses scheduled workflows after 60 days without commits. Run the workflow by hand or push any change to resume.
 - [ ] **Domain renewal:** hizradates.com expires **2027-07-24** at GoDaddy. Turn on auto-renew.
 
 ## Ideas for later (not started)

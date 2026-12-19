@@ -26,4 +26,4 @@ The website for **hizradates.com**, replacing the Shopify store. Customers brows
 
 ## How it works in one paragraph
 
-Every hour (and on every code change) a GitHub Action reads the Google Sheet and generates the whole site as static pages, one per product and collection, at the same addresses the Shopify store used. GitHub Pages hosts them. When a visitor opens a page, it also re-reads the sheet, so price and stock changes show immediately. Every "Order" button opens WhatsApp with the product, weight, quantity and price filled in.
+When you run it from the Actions tab, a GitHub Action reads the Google Sheet and generates the whole site as static pages, one per product and collection, at the same addresses the Shopify store used. GitHub Pages hosts them. When a visitor opens a page, it also re-reads the sheet, so price and stock changes show immediately. Every "Order" button opens WhatsApp with the product, weight, quantity and price filled in.

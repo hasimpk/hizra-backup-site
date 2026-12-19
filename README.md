@@ -54,7 +54,7 @@ In the browser, `app.js` adds search, the weight and quantity pickers, and refre
 | `site.css` | Styles |
 | `products.csv` | Copy of the sheet, used if Google can't be reached. Refreshed by every local build |
 | `images/` | Product photos (`images/home/` holds homepage images) |
-| `.github/workflows/pages.yml` | Rebuilds and publishes the site on every push, every hour, and on demand |
+| `.github/workflows/pages.yml` | Rebuilds and publishes the site when run by hand from the Actions tab |
 
 ## Run it locally
 
@@ -96,5 +96,4 @@ Every click on a WhatsApp link pushes a `whatsapp_click` event to the `dataLayer
 ## Troubleshooting
 
 - **Sheet changes don't appear on the site:** check the sheet is still shared as *Anyone with the link: Viewer*, then check the latest run under **Actions**.
-- **Hourly rebuilds stopped:** GitHub pauses scheduled runs on public repositories after 60 days without commits. Run the workflow manually or push any change to resume them.
 - **A product disappeared:** its row has no **Product** name or no **Price**, and rows like that are skipped.

@@ -1,12 +1,8 @@
 # Builds the static site from the Google Sheet and publishes it to GitHub Pages.
-# Runs on every push, every hour (so sheet edits reach the HTML search engines see), and on demand from the Actions tab.
+# Runs only on demand: "Run workflow" in the Actions tab, or `gh workflow run pages.yml`.
 name: Build and deploy site
 
 on:
-  push:
-    branches: [main]
-  schedule:
-    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:

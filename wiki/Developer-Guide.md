@@ -26,7 +26,7 @@ npm test         # self-check: sheet parsing, cards, order messages
 | `site.css` | All styles. |
 | `products.csv` | Copy of the sheet, used if Google can't be reached. Every successful build refreshes it. |
 | `images/` | Product photos. `images/home/` holds hero, collection and "Why Choose" images. |
-| `.github/workflows/pages.yml` | Builds and deploys to GitHub Pages on push to `main`, hourly (`17 * * * *`) and on demand. |
+| `.github/workflows/pages.yml` | Builds and deploys to GitHub Pages on demand only (`workflow_dispatch`). |
 | `wiki/` | Source of these wiki pages. |
 
 ## Where to change things

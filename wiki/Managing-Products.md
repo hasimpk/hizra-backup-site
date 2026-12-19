@@ -61,8 +61,8 @@ Products appear in the same order as in the sheet. Move rows up or down (keep ea
 
 | Change | Visible to visitors | In Google's copy and new/removed product pages |
 |---|---|---|
-| Price, old price, in stock | Next page load | Next hourly rebuild |
-| New product, removed product, new photo, description, name | Next hourly rebuild | Next hourly rebuild |
+| Price, old price, in stock | Next page load | Next manual rebuild (**Actions → Build and deploy site → Run workflow**) |
+| New product, removed product, new photo, description, name | Next manual rebuild (**Actions → Build and deploy site → Run workflow**) | Next manual rebuild (**Actions → Build and deploy site → Run workflow**) |
 
 ## Don'ts
 
