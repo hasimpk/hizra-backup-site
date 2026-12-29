@@ -87,11 +87,27 @@ function descHTML(t) {
 
 const WA_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.3 5.2 4.6.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.7 2.2 13.9 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zM20.5 3.5C18.2 1.2 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4z"/></svg>`;
 
-function waHref(p, v, qty) {
-  const msg = ["Hi Hizra, I'd like to order:", "", `*${p.title}*`, v.name ? `Weight: ${v.name}` : null, `Quantity: ${qty}`,
-    `Price: ${inr(v.price)} × ${qty} = ${inr(v.price * qty)}`, v.sku ? `SKU: ${v.sku}` : null, "", `${SITE}/products/${p.handle}`]
-    .filter(l => l !== null).join("\n");
-  return `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+const shipping = "Shipping charges will apply.";
+const subtotal = lines => lines.reduce((sum, { v, qty }) => sum + v.price * qty, 0);
+
+function waHref(lines, note = "") {
+  const items = lines.map(({ p, v, qty }) => [
+    `*${p.title}*`, v.name && `Weight: ${v.name}`, `Quantity: ${qty}`,
+    `Price: ${inr(v.price)} × ${qty} = ${inr(v.price * qty)}`, v.sku && `SKU: ${v.sku}`,
+    `\n${SITE}/products/${p.handle}`
+  ].filter(Boolean).join("\n"));
+  const msg = ["Hello! I'd like to place an order.", ...items,
+    `*Subtotal: ${inr(subtotal(lines))}*\n${shipping} Please confirm the total including shipping.`];
+  if (note.trim()) msg.push(`Special instructions: ${note.trim()}`);
+  return `https://wa.me/${WA}?text=${encodeURIComponent(msg.join("\n\n"))}`;
+}
+
+function purchaseHTML(p, v, qty, card = false) {
+  const style = card ? "buy" : "order";
+  if (!v.inStock) return `<span class="${style}" aria-disabled="true">Out of stock</span>`;
+  return `<button type="button" class="add-cart" data-h="${p.handle}" data-weight="${esc(v.name)}" data-qty="${qty}">Add to cart</button>
+    <a class="${style}" href="${waHref([{ p, v, qty }])}" ${trackAttrs(p, v, qty)} target="_blank" rel="noopener">${WA_ICON}${card ? "Order now" : "Order on WhatsApp"}</a>
+    <small class="shipping">${shipping}</small>`;
 }
 
 const trackAttrs = (p, v, qty) =>
@@ -111,7 +127,7 @@ function cardHTML(p, r, vi = p.variants.indexOf(cheapest(p))) {
       <div class="wts">${v.name ? p.variants.map((w, i) =>
         `<button type="button" class="${w.inStock ? "" : "oos"}" data-v="${i}" aria-pressed="${i === vi}">${esc(w.name)}</button>`).join("") : ""}</div>
       <div class="price">${priceHTML(v)}</div>
-      <a class="buy" href="${waHref(p, v, 1)}" ${trackAttrs(p, v, 1)} target="_blank" rel="noopener" aria-disabled="${!v.inStock}">${v.inStock ? WA_ICON + "Order now" : "Out of stock"}</a>
+      ${purchaseHTML(p, v, 1, true)}
     </div>
   </div>`;
 }
@@ -124,13 +140,13 @@ function buyHTML(p, vi, qty) {
       `<button class="chip${w.inStock ? "" : " oos"}" data-v="${i}" aria-pressed="${i === vi}">${esc(w.name)}</button>`).join("")}</div>` : ""}
     <div class="label">Quantity</div>
     <div class="qty"><button data-q="-1" aria-label="Less">−</button><output>${qty}</output><button data-q="1" aria-label="More">+</button></div>
-    <a class="order" href="${waHref(p, v, qty)}" ${trackAttrs(p, v, qty)} target="_blank" rel="noopener" aria-disabled="${!v.inStock}">${v.inStock ? WA_ICON + "Order on WhatsApp" : "Out of stock"}</a>`;
+    ${purchaseHTML(p, v, qty)}`;
 }
 
 const firstInStock = p => Math.max(0, p.variants.findIndex(v => v.inStock));
 
 if (typeof module !== "undefined") {
-  module.exports = { SITE, WA, SHEET_CSV, COLLECTIONS, parseCSV, toProducts, esc, inr, img, descHTML, cardHTML, buyHTML, cheapest, firstInStock, WA_ICON };
+  module.exports = { shipping, SITE, WA, SHEET_CSV, COLLECTIONS, parseCSV, toProducts, esc, inr, img, descHTML, cardHTML, buyHTML, cheapest, firstInStock, WA_ICON };
   // self-check: node catalog.js [products.csv]
   if (require.main === module) {
     const assert = require("assert");
@@ -148,6 +164,10 @@ if (typeof module !== "undefined") {
     assert.match(cardHTML(d[1], ""), /class="card oos"[\s\S]*>Out of stock<\/span>[\s\S]*aria-disabled="true">Out of stock/);
     assert.match(decodeURIComponent(buyHTML(t[0], 0, 2)), /Weight: 1 Kg\nQuantity: 2\nPrice: ₹1,160 × 2 = ₹2,320\n\nhttps:\/\/hizradates.com\/products\/a/);
     assert.strictEqual(descHTML("Hi\nWhy:\n• x\n• <y>"), "<p>Hi</p><p><strong>Why:</strong></p><ul><li>x</li><li>&lt;y&gt;</li></ul>");
+    const message = new URL(waHref(t.map(p => ({ p, v: p.variants[0], qty: 2 })))).searchParams.get("text");
+    assert.match(message, /Hello!.*[\s\S]*\*A\*[\s\S]*\*B\*[\s\S]*Subtotal: ₹2,500/);
+    assert.ok(message.includes(shipping));
+    assert.ok(!buyHTML(t[0], 1, 2).includes("add-cart"));
     if (process.argv[2]) {
       const P = toProducts(require("fs").readFileSync(process.argv[2], "utf8"));
       console.log(P.length, "products,", P.reduce((n, p) => n + p.variants.length, 0), "variants");

@@ -62,8 +62,24 @@ ${head}
 <body>
 <header><div class="bar">
   <a href="${r || "./"}"><img src="${r}logo.png" alt="${BRAND}" width="118" height="44"></a>
-  <a class="wa-link" href="https://wa.me/${WA}" target="_blank" rel="noopener">WhatsApp +91 92073 41010</a>
+  <button id="cart-open" aria-haspopup="dialog" aria-controls="cart" hidden>Cart <span id="count" aria-live="polite" aria-atomic="true">0</span></button>
 </div></header>
+<dialog id="cart" aria-labelledby="cart-title">
+  <div class="cart-row cart-heading">
+    <h2 id="cart-title">Cart <span id="cart-count">0</span></h2>
+    <button id="close-cart" aria-label="Close cart" autofocus>
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.7"/></svg>
+    </button>
+  </div>
+  <div id="lines"></div>
+  <div class="cart-bottom">
+    <details id="instructions">
+      <summary>Special instructions</summary>
+      <textarea id="order-note" rows="3" aria-label="Special instructions" placeholder="Add a note to your order"></textarea>
+    </details>
+    <div id="summary" aria-live="polite"></div>
+  </div>
+</dialog>
 ${body}
 <a class="fab" href="https://wa.me/${WA}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
   <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.3 5.2 4.6.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.7 2.2 13.9 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zM20.5 3.5C18.2 1.2 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4z"/></svg>
@@ -73,6 +89,7 @@ ${body}
   © ${BRAND} · Orders &amp; enquiries on <a href="https://wa.me/${WA}" target="_blank" rel="noopener">WhatsApp</a>
 </footer>
 <script src="${r}catalog.js"></script>
+<script src="${r}products.js"></script>
 <script src="${r}app.js"></script>
 </body>
 </html>
@@ -88,7 +105,6 @@ function listing(r, products, current, heading, tag = "h2") {
     <input type="search" id="q" placeholder="Search products…" aria-label="Search products">
   </nav>
   <div class="grid" id="grid">${products.map(p => cardHTML(p, r)).join("")}</div>
-  <script type="application/json" id="plist">${JSON.stringify(products.map(({ desc, ...p }) => p)).replace(/</g, "\\u003c")}</script>
   <p class="empty" id="empty" hidden>No products match.</p>`;
 }
 
@@ -134,13 +150,13 @@ function build(products) {
   <div class="wrap">
     ${maxOff ? `<span class="eyebrow">Up to ${maxOff}% OFF on dates, nuts &amp; dry fruits</span>` : ""}
     <h1>Premium Dates, Nuts &amp; Dry Fruits</h1>
-    <p>Carefully selected. Freshly packed. Order in a minute on WhatsApp, delivered to your door.</p>
+    <p>Carefully selected. Freshly packed. Order in a minute on WhatsApp, delivered to your door. ${C.shipping}</p>
     <div class="cta">
       <a class="btn" href="#products">Shop now</a>
-      <a class="btn btn-wa" href="https://wa.me/${WA}?text=${encodeURIComponent("Hi Hizra, I'd like to place an order.")}" target="_blank" rel="noopener">${WA_ICON}Order on WhatsApp</a>
+      <a class="btn btn-wa" href="https://wa.me/${WA}?text=${encodeURIComponent("Hello! I'd like to place an order. " + C.shipping)}" target="_blank" rel="noopener">${WA_ICON}Order on WhatsApp</a>
     </div>
     <ul class="trust">
-      <li><img src="images/home/badge.png" alt="" width="28" height="28">Customer recommended</li>
+      <li>${CHECK}Customer recommended</li>
       <li>${CHECK}Delivered across India</li>
       <li>${CHECK}Freshly packed</li>
     </ul>
@@ -249,6 +265,9 @@ async function main() {
   fs.rmSync(OUT, { recursive: true, force: true });
   for (const f of ["images", "logo.png", "favicon.png", "site.css", "catalog.js", "app.js"])
     fs.cpSync(path.join(SRC, f), path.join(OUT, f), { recursive: true });
+  // Share the built catalog across pages so the cart also works when the sheet is offline.
+  const snapshot = products.map(({ title, handle, images, variants }) => ({ title, handle, images, variants }));
+  fs.writeFileSync(path.join(OUT, "products.js"), `const snapshot = ${JSON.stringify(snapshot)};\n`);
   fs.writeFileSync(path.join(OUT, "products.csv"), csv);
   for (const [, file, html] of pages) {
     fs.mkdirSync(path.dirname(path.join(OUT, file)), { recursive: true });

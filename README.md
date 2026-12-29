@@ -4,7 +4,9 @@
 
 The website for [hizradates.com](https://hizradates.com), replacing the old Shopify store. Customers browse products and order on WhatsApp: the **Order now** button opens a chat with +91 92073 41010, pre-filled with the product, weight, quantity, price and a link to the product.
 
-There is no checkout, payment gateway or monthly platform fee. Products, prices and stock are managed in a Google Sheet.
+Customers can also choose **Add to cart** and review multiple products before opening WhatsApp. The cart saves weights and quantities in the browser. **Place order on WhatsApp** prepares one message with the full list and subtotal. Shipping charges apply separately. The customer reviews and sends the message in WhatsApp.
+
+There is no online payment gateway or monthly platform fee. Products, prices and stock are managed in a Google Sheet.
 
 ## Updating products
 
@@ -36,7 +38,7 @@ Category, Tags, Handle, Images and Description only need filling on a product's 
 **When changes show up**
 
 - Visitors see price and stock changes on their next page load.
-- The pages Google indexes, and new or removed products, update within an hour, when the site rebuilds. To update right away: GitHub → **Actions** → *Build and deploy site* → **Run workflow**.
+- To rebuild the pages Google indexes and publish new or removed products, use GitHub → **Actions** → *Build and deploy site* → **Run workflow**.
 
 The sheet must stay shared as *Anyone with the link: Viewer*. The website reads it through that link.
 
@@ -72,7 +74,7 @@ npm test         # self-check of the sheet parsing and card rendering
 
 The site is hosted on GitHub Pages from this repository.
 
-1. **Settings → Pages → Source:** select **GitHub Actions**. Every push to `main` then publishes the site.
+1. **Settings → Pages → Source:** select **GitHub Actions**. Publish manually from **Actions → Build and deploy site → Run workflow** on `main`.
 2. **Settings → Pages → Custom domain:** enter `hizradates.com` and enable **Enforce HTTPS** once it's offered.
 3. At the domain registrar, point the domain to GitHub (this moves the domain off Shopify):
    - `A` records for `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
@@ -87,10 +89,10 @@ Every click on a WhatsApp link pushes a `whatsapp_click` event to the `dataLayer
 
 | Field | Example | Notes |
 |---|---|---|
-| `placement` | `product_page`, `product_grid`, `home_shelf`, `hero`, `floating_button`, `other` | Where the click happened |
+| `placement` | `product_page`, `product_grid`, `home_shelf`, `hero`, `floating_button`, `cart`, `other` | Where the click happened |
 | `item_name` | `Ajwa Dates` | Order buttons only |
 | `item_variant` | `1 Kg` | Order buttons only |
-| `price`, `quantity`, `value` | `1160`, `2`, `2320` | Order buttons only; `value` = price × quantity |
+| `price`, `quantity`, `value` | `1160`, `2`, `2320` | Single items use price × quantity. Cart orders supply only `value`, the subtotal before shipping. |
 | `currency` | `INR` | Order buttons only |
 
 ## Troubleshooting
